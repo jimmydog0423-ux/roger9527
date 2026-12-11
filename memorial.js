@@ -193,6 +193,32 @@
     }
   }
 
+  // Preload the supplied animated sticker so the first knock is responsive.
+  const woodfishGif = new Image();
+  woodfishGif.src = "assets/images/429200.gif";
+
+  function showWoodfishGif(rect) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const layer = $("#effectLayer");
+    if (!layer) return;
+    const active = layer.querySelectorAll(".woodfish-gif");
+    if (active.length >= 12) active[0].remove();
+    const sticker = document.createElement("img");
+    sticker.className = "woodfish-gif";
+    sticker.alt = "";
+    sticker.setAttribute("aria-hidden", "true");
+    sticker.draggable = false;
+    const side = knockCount % 2 === 0 ? 1 : -1;
+    const x = rect.left + rect.width / 2 + side * (48 + Math.random() * 22);
+    sticker.style.left = Math.max(58, Math.min(window.innerWidth - 58, x)) + "px";
+    sticker.style.top = Math.max(112, rect.top + 10) + "px";
+    sticker.addEventListener("error", () => sticker.remove(), { once: true });
+    sticker.addEventListener("animationend", () => sticker.remove(), { once: true });
+    sticker.src = woodfishGif.src;
+    layer.appendChild(sticker);
+    setTimeout(() => sticker.remove(), 2000);
+  }
+
   function hitWoodfish() {
     knockCount += 1;
     writeStorage(FISH_KEY, knockCount);
@@ -203,6 +229,7 @@
     button.classList.add("hit");
     setTimeout(() => button.classList.remove("hit"), 240);
     const rect = button.getBoundingClientRect();
+    showWoodfishGif(rect);
     floatingText(rect.left + rect.width / 2, rect.top + 22, "功德 +1");
     playMokugyo();
     if (knockCount === 83) toast("功德 83！羅傑的智商也剛好是 83");
